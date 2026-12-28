@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Login - AllShop</title>
   <link rel="stylesheet" href="../style.css">
-  <link rel="shortcut icon" href="../img/logo.png" type="image/x-icon">
+  <link rel="shortcut icon" href="../img/brand.svg" type="image/svg+xml">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     * {
@@ -14,12 +14,12 @@
       box-sizing: border-box;
     }
     body {
-      background: linear-gradient(135deg, #088178 0%, #066a63 100%);
+      background: #f4eee6;
       display: flex;
       align-items: center;
       justify-content: center;
       min-height: 100vh;
-      font-family: 'Spartan', sans-serif;
+      font-family: 'DM Sans', sans-serif;
     }
     .login-container {
       width: 100%;
@@ -33,12 +33,12 @@
     .login-container .logo {
       display: block;
       margin: 0 auto 20px;
-      width: 100px;
+      width: 58px;
       height: auto;
     }
     .login-container h2 {
       text-align: center;
-      color: #088178;
+      color: #242423;
       margin-bottom: 30px;
       font-size: 1.8rem;
       font-weight: 600;
@@ -59,12 +59,12 @@
     }
     .login-container input:focus {
       outline: none;
-      border-color: #088178;
+      border-color: #242423;
     }
     .login-container button {
       width: 100%;
       padding: 15px;
-      background: #088178;
+      background: #242423;
       color: white;
       border: none;
       border-radius: 5px;
@@ -74,7 +74,7 @@
       transition: background 0.3s;
     }
     .login-container button:hover {
-      background: #066a63;
+      background: #3b3a38;
     }
     @media (max-width: 480px) {
       .login-container {
@@ -85,14 +85,16 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="admin.css">
+  <script src="session.js"></script>
 </head>
 <body>
   <div class="login-container">
-    <img src="../img/logo.png" alt="AllShop" class="logo">
+    <img src="../img/brand.svg" alt="AllShop" class="logo">
     <h2>Panel de Administración</h2>
     <form id="loginForm">
-      <input type="text" id="username" placeholder="Usuario" required autocomplete="off">
-      <input type="password" id="password" placeholder="Contraseña" required>
+      <input type="text" id="username" placeholder="Usuario" required autocomplete="username" aria-label="Usuario">
+      <input type="password" id="password" autocomplete="current-password" aria-label="Contraseña" placeholder="Contraseña" required>
       <button type="submit">Iniciar Sesión</button>
     </form>
   </div>
@@ -100,9 +102,9 @@
   <script>
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      
+
       const username = document.getElementById('username').value.trim();
-      const password = document.getElementById('password').value.trim();
+      const password = document.getElementById('password').value;
 
       if (!username || !password) {
         Swal.fire('Error', 'Completa todos los campos', 'warning');
@@ -119,7 +121,7 @@
         const data = await response.json();
 
         if (response.ok) {
-          localStorage.setItem('adminToken', data.token);
+
           Swal.fire({
             icon: 'success',
             title: '¡Bienvenido!',

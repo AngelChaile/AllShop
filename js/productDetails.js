@@ -1,267 +1,93 @@
-// js/productDetails.js - VERSIÓN CORREGIDA
-import { addToCart } from "./cart.js";
-import { getProductById } from "./supabase-client.js";
-import { stockManager } from "./stock-manager.js";
+import { catalog } from './supabase-client.js';
+import { add, sync } from './menu.js';
+import { getCart, remaining, read } from './storage.js';
+import { esc, favorite, prices, renderGrid, empty, stepper, notice } from './ui.js';
+import { icon } from './icons.js';
 
-const productDetailsContainer = document.getElementById("prodetails");
-let currentProduct = null;
+const detail = document.querySelector('#detail');
 
-// Función para cargar detalles del producto
-async function cargarDetallesProducto() {
-  try {
-    const productData = JSON.parse(localStorage.getItem("selectedProduct"));
-    
-    if (!productData || !productData.id) {
-      mostrarError('No se seleccionó ningún producto');
-      return;
-    }
-    
-    // Cargar desde Supabase para tener datos actualizados
-    const producto = await getProductById(productData.id);
-    
-    if (!producto) {
-      mostrarError('Producto no encontrado');
-      return;
-    }
-    
-    // Adaptar estructura de Supabase
-    const productAdaptado = {
-      id: producto.id,
-      nombre: producto.nombre,
-      detalle: producto.detalle || '',
-      descripcion: producto.descripcion || '',
-      precio: producto.precio,
-      precioOferta: producto.precio_oferta,
-      stock: producto.stock || 0,
-      img: Array.isArray(producto.imagenes) && producto.imagenes.length > 0 
-        ? producto.imagenes 
-        : ['img/placeholder.jpg']
+async function load() {
+  const id = Number(new URLSearchParams(location.search).get('id') ?? read('selectedProduct', {})?.id);
+  const { products, offline } = await catalog();
+  const p = products.find(item => item.id === id);
+  if (!p) {
+    detail.innerHTML = empty('Producto no disponible', 'Revisá el enlace o buscá otro producto en la tienda.');
+    return;
+  }
+  history.replaceState(null, '', '?id=' + p.id);
+  document.title = p.nombre + ' | AllShop';
+  document.querySelector('meta[name=description]').content = p.descripcion.slice(0, 155) || p.nombre;
+  document.querySelector('.crumbs span').textContent = p.nombre;
+  if (!offline) {
+    const schema = document.createElement('script');
+    schema.type = 'application/ld+json';
+    schema.textContent = JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'Product', sku: String(p.id),
+      name: p.nombre, description: p.descripcion, image: new URL(p.images[0], location.href).href,
+      offers: { '@type': 'Offer', priceCurrency: 'ARS', price: p.price / 100, url: location.href,
+        availability: 'https://schema.org/' + (p.stock ? 'InStock' : 'OutOfStock') }
+    });
+    document.head.append(schema);
+  }
+  const inquiry = encodeURIComponent(`Hola, quiero consultar por ${p.nombre}. ${location.href}`);
+  detail.innerHTML = `
+    <div class="gallery">
+      <div class="picture"><img class="main-image" src="${esc(p.images[0])}" alt="${esc(p.nombre)}">${favorite(p)}</div>
+      <div class="thumbnails">${p.images.length > 1 ? p.images.map((image, i) => `
+        <button aria-label="Foto ${i+1}" aria-pressed="${i === 0}"><img src="${esc(image)}" alt="" loading="lazy"></button>`).join('') : ''}</div>
+    </div>
+    <div class="detail-copy">
+      <a class="eyebrow" href="shop.html?categoria=${encodeURIComponent(p.slug)}">${esc(p.category)}</a>
+      <h1>${esc(p.nombre)}</h1>
+      <p>${esc(p.detalle)}</p>
+      ${prices(p)}
+      ${p.discount ? `<span class="saving">${p.discount}% de descuento</span>` : ''}
+      <div id="notice"></div>
+      <div id="buy"></div>
+      <a class="more" href="https://wa.me/541161158649?text=${inquiry}" target="_blank" rel="noopener">${icon('chat')} Consultar por WhatsApp</a>
+      ${p.descripcion ? `<details open><summary>Descripción</summary><p>${esc(p.descripcion)}</p></details>` : ''}
+      <details><summary>Pagos y entregas</summary><p>Pagá con Mercado Pago o coordiná tu compra por WhatsApp. <a href="about.html#entregas">Ver puntos de entrega</a></p></details>
+    </div>`;
+  notice(offline);
+  const thumbs = detail.querySelectorAll('.thumbnails button');
+  thumbs.forEach((btn, i) => {
+    btn.onclick = () => {
+      const main = detail.querySelector('.main-image');
+      main.src = p.images[i];
+      main.alt = `${p.nombre}, foto ${i + 1}`;
+      thumbs.forEach(el => el.setAttribute('aria-pressed', el === btn));
     };
-    
-    // Calcular stock visual disponible (considerando reservas)
-    const stockDisponible = stockManager.getAvailableStock(
-      productAdaptado.id, 
-      productAdaptado.stock
-    );
-    
-    // Guardar stock disponible en el objeto
-    productAdaptado.stockDisponible = stockDisponible;
-    
-    // Guardar en localStorage
-    localStorage.setItem("selectedProduct", JSON.stringify(productAdaptado));
-    
-    renderizarProducto(productAdaptado);
-    currentProduct = productAdaptado;
-    
-  } catch (error) {
-    console.error('Error cargando detalles:', error);
-    
-    // Intentar usar datos de localStorage como respaldo
-    const productData = JSON.parse(localStorage.getItem("selectedProduct"));
-    if (productData) {
-      // Calcular stock disponible para datos locales
-      const stockDisponible = stockManager.getAvailableStock(
-        productData.id, 
-        productData.stock
-      );
-      productData.stockDisponible = stockDisponible;
-      
-      renderizarProducto(productData);
-      currentProduct = productData;
-    } else {
-      mostrarError('No se pudieron cargar los detalles del producto');
-    }
-  }
-}
-
-// Función para renderizar el producto
-function renderizarProducto(product) {
-  const { id, nombre, precio, precioOferta, descripcion, img, stock, stockDisponible } = product;
-  
-  // Usar stockDisponible si existe, sino usar stock original
-  const stockParaMostrar = stockDisponible !== undefined ? stockDisponible : stock;
-  
-  // Crear las imágenes pequeñas dinámicamente
-  const smallImgDivs = img
-    .map((image, index) => {
-      const imageUrl = image || 'img/placeholder.jpg';
-      return `
-        <div class="small-img-col">
-          <img src="${imageUrl}" width="100%" class="small-img" alt="${nombre} ${index + 1}" />
-        </div>
-      `;
-    })
-    .join("");
-
-  productDetailsContainer.innerHTML = `
-    <div class="single-pro-image">
-      <img src="${img[0] || 'img/placeholder.jpg'}" width="100%" id="MainImg" alt="${nombre}" />
-      <div class="small-img-group">
-        ${smallImgDivs}
-      </div>
-    </div>
-    <div class="single-pro-details">
-      <h6><a href="shop.html" style="color: #088178;">Inicio</a> / <a href="shop.html" style="color: #088178;">Tienda</a> / Producto</h6>
-      <h4 id="product-title">${nombre}</h4>
-      <div class="price-container">
-        <span class="original-price">$${precio}</span>
-        <span class="offer-price">$${precioOferta}</span>
-      </div>
-      <h4 id="product-stock">
-        <span class="stock-label">Stock disponible:</span>
-        <span class="stock-value" id="stockValue">${stockParaMostrar}</span>
-      </h4>
-      <button id="comprar" class="normal ${stockParaMostrar === 0 ? 'disabled' : ''}">
-        ${stockParaMostrar === 0 ? 'AGOTADO' : 'Agregar al Carrito'}
-      </button>
-      <h4>Detalles del Producto</h4>
-      <div class="product-description">
-        ${descripcion || 'Descripción no disponible.'}
-      </div>
-    </div>
-  `;
-  
-  // Configurar eventos de las imágenes pequeñas
-  const mainImg = document.getElementById("MainImg");
-  const smallImgs = document.querySelectorAll(".small-img");
-  
-  smallImgs.forEach((img) => {
-    img.addEventListener("click", () => {
-      mainImg.src = img.src;
-      // Efecto visual al seleccionar imagen
-      smallImgs.forEach(s => s.parentElement.classList.remove('active'));
-      img.parentElement.classList.add('active');
-    });
   });
-  
-  // Activar primera imagen por defecto
-  if (smallImgs[0] && smallImgs[0].parentElement) {
-    smallImgs[0].parentElement.classList.add('active');
+
+  function controls() {
+    const max = remaining(p);
+    const inCart = getCart().some(row => row.id === p.id);
+    const buy = document.getElementById('buy');
+    buy.innerHTML = `<p>${max ? `${max} disponible${max > 1 ? 's' : ''}${inCart ? ' para agregar' : ''}`
+      : inCart ? 'Ya agregaste todas las unidades disponibles.' : 'Agotado'}</p>
+      ${max ? `<div class="buy-row">${stepper(1, max, p.nombre)}
+      <button class="btn" id="add">${icon('bag')} Agregar al carrito</button></div>` : ''}
+      ${inCart ? '<a class="btn secondary" href="cart.html">Ver carrito</a>' : ''}`;
+    if (!max) return;
+    const input = buy.querySelector('input');
+    const adjust = n => {
+      input.value = Math.min(max, Math.max(1, Math.trunc(Number(input.value) || 1) + n));
+      buy.querySelector('[data-step="-1"]').disabled = Number(input.value) === 1;
+      buy.querySelector('[data-step="1"]').disabled = Number(input.value) === max;
+    };
+    buy.querySelectorAll('[data-step]').forEach(btn => { btn.onclick = () => adjust(Number(btn.dataset.step)); });
+    input.onchange = () => adjust(0);
+    buy.querySelector('#add').onclick = () => add(p, Number(input.value));
   }
-  
-  // Configurar botón de compra (CORREGIDO - sin duplicar descuento)
-  const btnComprar = document.getElementById("comprar");
-  if (btnComprar && !btnComprar.classList.contains('disabled')) {
-    btnComprar.addEventListener("click", () => {
-      const agregado = addToCart(product);
-      
-      if (agregado) {
-        // Actualizar solo el display visual
-        const stockElement = document.getElementById('stockValue');
-        if (stockElement) {
-          const currentDisplay = parseInt(stockElement.textContent);
-          const nuevoDisplay = Math.max(0, currentDisplay - 1);
-          stockElement.textContent = nuevoDisplay;
-          
-          if (nuevoDisplay === 0) {
-            btnComprar.textContent = 'AGOTADO';
-            btnComprar.classList.add('disabled');
-            btnComprar.disabled = true;
-          }
-        }
-      }
-    });
-  }
-  
-  // Agregar botón para continuar comprando
-  const botonesAdicionales = document.createElement('div');
-  botonesAdicionales.className = 'additional-buttons';
-  botonesAdicionales.innerHTML = `
-    <a href="shop.html" class="normal outline">← Seguir Comprando</a>
-  `;
-  
-  const singleProDetails = document.querySelector('.single-pro-details');
-  if (singleProDetails) {
-    singleProDetails.appendChild(botonesAdicionales);
+  controls();
+  sync();
+  window.addEventListener('shop-change', e => { if (e.detail === 'cart') controls(); });
+  window.addEventListener('storage', controls);
+  window.addEventListener('pageshow', controls);
+  const similar = products.filter(item => item.stock && item.id !== p.id && item.slug === p.slug);
+  if (similar.length) {
+    document.querySelector('#related').hidden = false;
+    renderGrid(document.querySelector('#related .grid'), similar.slice(0, 4));
   }
 }
-
-// Función para mostrar error
-function mostrarError(mensaje) {
-  productDetailsContainer.innerHTML = `
-    <div class="product-error">
-      <div class="error-icon">⚠️</div>
-      <h3>${mensaje}</h3>
-      <p>Lo sentimos, no pudimos cargar los detalles del producto.</p>
-      <a href="shop.html" class="normal">Volver a la Tienda</a>
-    </div>
-  `;
-}
-
-// Agregar estilos CSS
-const style = document.createElement('style');
-style.textContent = `
-  .product-description {
-    white-space: pre-wrap;
-    line-height: 1.6;
-    color: #465b52;
-    font-family: inherit;
-  }
-  .disabled {
-    background-color: #cccccc !important;
-    cursor: not-allowed !important;
-    opacity: 0.7;
-  }
-  .stock-value {
-    color: #088178;
-    font-weight: bold;
-  }
-  .stock-value.agotado {
-    color: #ff4444;
-  }
-  .stock-label {
-    color: #666;
-    font-weight: normal;
-  }
-  .small-img-col.active {
-    border: 2px solid #088178;
-    border-radius: 4px;
-  }
-  .small-img-col {
-    cursor: pointer;
-    transition: all 0.3s ease;
-  }
-  .small-img-col:hover {
-    opacity: 0.8;
-  }
-  .additional-buttons {
-    margin-top: 30px;
-    display: flex;
-    gap: 15px;
-    flex-wrap: wrap;
-  }
-  .normal.outline {
-    background: transparent;
-    border: 2px solid #088178;
-    color: #088178;
-  }
-  .normal.outline:hover {
-    background: #088178;
-    color: white;
-  }
-  .product-error {
-    text-align: center;
-    padding: 60px 20px;
-    max-width: 600px;
-    margin: 0 auto;
-  }
-  .product-error .error-icon {
-    font-size: 48px;
-    margin-bottom: 20px;
-  }
-  .product-error h3 {
-    color: #d32f2f;
-    margin-bottom: 15px;
-  }
-  .product-error p {
-    color: #666;
-    margin-bottom: 25px;
-  }
-`;
-document.head.appendChild(style);
-
-// Cargar detalles cuando el DOM esté listo
-document.addEventListener('DOMContentLoaded', cargarDetallesProducto);
-
-// Exportar funciones si es necesario
-export { cargarDetallesProducto, renderizarProducto };
+load();

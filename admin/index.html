@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Dashboard - AllShop</title>
   <link rel="stylesheet" href="../style.css">
-  <link rel="shortcut icon" href="../img/logo.png" type="image/x-icon">
+  <link rel="shortcut icon" href="../img/brand.svg" type="image/svg+xml">
   <style>
     .admin-container {
       display: flex;
@@ -13,7 +13,7 @@
     }
     .sidebar {
       width: 250px;
-      background: #088178;
+      background: #242423;
       color: white;
       padding: 20px;
     }
@@ -37,7 +37,7 @@
       transition: background 0.3s;
     }
     .sidebar a:hover {
-      background: #066a63;
+      background: #3b3a38;
     }
     .main-content {
       flex: 1;
@@ -57,7 +57,7 @@
       box-shadow: 0 2px 10px rgba(0,0,0,0.1);
     }
     .card h3 {
-      color: #088178;
+      color: #242423;
       margin-bottom: 10px;
     }
     .card .number {
@@ -75,6 +75,8 @@
       text-decoration: none;
     }
   </style>
+  <link rel="stylesheet" href="admin.css">
+  <script src="session.js"></script>
 </head>
 <body>
   <div class="admin-container">
@@ -114,30 +116,13 @@
   </div>
 
   <script>
-    function logout() {
-      localStorage.removeItem('adminToken');
-      window.location.href = 'login.html';
-    }
-
-    // Verificar autenticación
-    (function() {
-      const token = localStorage.getItem('adminToken');
-      if (!token) {
-        window.location.href = 'login.html';
-        return;
-      }
-    })();
 
     // Cargar estadísticas
     async function cargarEstadisticas() {
       try {
-        const response = await fetch('/.netlify/functions/admin-dashboard', {
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
-          }
-        });
+        const response = await adminFetch('/.netlify/functions/admin-dashboard');
         const data = await response.json();
-        
+
         if (response.ok) {
           document.getElementById('totalProductos').textContent = data.totalProductos;
           document.getElementById('totalCategorias').textContent = data.totalCategorias;

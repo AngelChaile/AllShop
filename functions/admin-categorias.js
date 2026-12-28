@@ -1,127 +1,32 @@
-// functions/admin-categorias.js
-const { createClient } = require('@supabase/supabase-js');
+const { admin } = require('../server/admin');
+const { json, parse } = require('../server/common');
 
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_KEY;
-const supabase = createClient(supabaseUrl, supabaseKey);
-
-exports.handler = async (event) => {
-  const headers = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-    'Content-Type': 'application/json'
-  };
-
-  // Manejar OPTIONS (preflight)
-  if (event.httpMethod === 'OPTIONS') {
-    return { statusCode: 200, headers, body: '' };
+exports.handler = admin(async (event, db) => {
+  const method = event.httpMethod;
+  const table = db.from('categorias');
+  if (method === 'GET') {
+    const { data, error } = await table.select('*').order('nombre');
+    if (error) throw error;
+    return json(200, data);
   }
-
-  // Verificar autenticación
-  const token = event.headers.authorization?.replace('Bearer ', '');
-  const adminToken = process.env.ADMIN_TOKEN;
-  
-  if (!token || token !== adminToken) {
-    return { statusCode: 401, headers, body: JSON.stringify({ error: 'No autorizado' }) };
+  if (method === 'DELETE') {
+    const id = Number(event.queryStringParameters?.id);
+    if (!Number.isInteger(id) || id < 1) return json(400, { error: 'ID inválido' });
+    const { count, error } = await db.from('productos').select('id', { count: 'exact', head: true }).eq('categoria_id', id);
+    if (error) throw error;
+    if (count) return json(409, { error: `Hay ${count} productos en esta categoría.` });
+    const result = await table.delete().eq('id', id);
+    if (result.error) throw result.error;
+    return json(200, { ok: true });
   }
-
-  try {
-    // GET - Listar categorías
-    if (event.httpMethod === 'GET') {
-      const { data, error } = await supabase
-        .from('categorias')
-        .select('*')
-        .order('nombre');
-
-      if (error) throw error;
-      return { statusCode: 200, headers, body: JSON.stringify(data) };
-    }
-
-    // POST - Crear categoría
-    if (event.httpMethod === 'POST') {
-      const categoria = JSON.parse(event.body);
-      
-      const { data, error } = await supabase
-        .from('categorias')
-        .insert([{
-          nombre: categoria.nombre,
-          slug: categoria.slug || categoria.nombre.toLowerCase().replace(/\s+/g, '-'),
-          icono: categoria.icono
-        }])
-        .select()
-        .single();
-
-      if (error) throw error;
-      return { statusCode: 201, headers, body: JSON.stringify(data) };
-    }
-
-    // PUT - Actualizar categoría
-    if (event.httpMethod === 'PUT') {
-      const categoria = JSON.parse(event.body);
-      
-      if (!categoria.id) {
-        return { statusCode: 400, headers, body: JSON.stringify({ error: 'ID requerido' }) };
-      }
-
-      const { data, error } = await supabase
-        .from('categorias')
-        .update({
-          nombre: categoria.nombre,
-          slug: categoria.slug || categoria.nombre.toLowerCase().replace(/\s+/g, '-'),
-          icono: categoria.icono
-        })
-        .eq('id', categoria.id)
-        .select()
-        .single();
-
-      if (error) throw error;
-      return { statusCode: 200, headers, body: JSON.stringify(data) };
-    }
-
-    // DELETE - Eliminar categoría
-    if (event.httpMethod === 'DELETE') {
-      const id = event.queryStringParameters?.id;
-      
-      if (!id) {
-        return { statusCode: 400, headers, body: JSON.stringify({ error: 'ID requerido' }) };
-      }
-
-      // Verificar si hay productos usando esta categoría
-      const { count, error: countError } = await supabase
-        .from('productos')
-        .select('*', { count: 'exact', head: true })
-        .eq('categoria_id', id);
-
-      if (countError) throw countError;
-
-      if (count > 0) {
-        return { 
-          statusCode: 400, 
-          headers, 
-          body: JSON.stringify({ 
-            error: `No se puede eliminar: ${count} productos usan esta categoría` 
-          }) 
-        };
-      }
-
-      const { error } = await supabase
-        .from('categorias')
-        .delete()
-        .eq('id', id);
-
-      if (error) throw error;
-      return { statusCode: 200, headers, body: JSON.stringify({ message: 'Categoría eliminada' }) };
-    }
-
-    return { statusCode: 405, headers, body: JSON.stringify({ error: 'Método no permitido' }) };
-
-  } catch (error) {
-    console.error('Error:', error);
-    return {
-      statusCode: 500,
-      headers,
-      body: JSON.stringify({ error: error.message })
-    };
+  if (!['POST', 'PUT'].includes(method)) return json(405, {});
+  const { id, nombre, slug, icono } = parse(event);
+  if (typeof nombre !== 'string' || !nombre.trim() || (method === 'PUT' && !Number.isInteger(Number(id)))) {
+    return json(400, { error: 'Revisá los datos de la categoría.' });
   }
-};
+  const category = { nombre: nombre.trim(), slug: String(slug || nombre).trim().toLowerCase().replace(/\s+/g, '-'), icono };
+  const request = method === 'POST' ? table.insert(category) : table.update(category).eq('id', id);
+  const { data, error } = await request.select().single();
+  if (error) throw error;
+  return json(method === 'POST' ? 201 : 200, data);
+});

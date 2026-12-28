@@ -2,14 +2,15 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pedidos - Admin AllShop</title>
   <link rel="stylesheet" href="../style.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     .admin-container { display: flex; }
-    .sidebar { width: 250px; background: #088178; color: white; padding: 20px; min-height: 100vh; }
+    .sidebar { width: 250px; background: #242423; color: white; padding: 20px; min-height: 100vh; }
     .sidebar a { color: white; text-decoration: none; display: block; padding: 10px; }
-    .sidebar a.active { background: #066a63; }
+    .sidebar a.active { background: #3b3a38; }
     .main-content { flex: 1; padding: 30px; }
     .pedido-card {
       background: white;
@@ -37,6 +38,8 @@
     .estado.enviado { background: #17a2b8; color: #fff; }
     .estado.cancelado { background: #dc3545; color: #fff; }
   </style>
+  <link rel="stylesheet" href="admin.css">
+  <script src="session.js"></script>
 </head>
 <body>
   <div class="admin-container">
@@ -48,7 +51,7 @@
       <a href="pedidos.html" class="active">📋 Pedidos</a>
       <a href="#" onclick="logout()">🚪 Cerrar Sesión</a>
     </div>
-    
+
     <div class="main-content">
       <h1>Pedidos</h1>
       <div id="pedidosContainer"></div>
@@ -56,39 +59,31 @@
   </div>
 
   <script>
-    function logout() {
-      localStorage.removeItem('adminToken');
-      window.location.href = 'login.html';
-    }
-
-    const token = localStorage.getItem('adminToken');
-    if (!token) window.location.href = 'login.html';
 
     async function cargarPedidos() {
       try {
-        const res = await fetch('/.netlify/functions/admin-pedidos', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
+        const res = await adminFetch('/.netlify/functions/admin-pedidos');
         const pedidos = await res.json();
-        
+
         const container = document.getElementById('pedidosContainer');
-        container.innerHTML = pedidos.map(p => `
+        container.innerHTML = pedidos.length ? pedidos.map(p => `
           <div class="pedido-card">
             <div class="pedido-header">
               <strong>Pedido #${p.id}</strong>
-              <span class="estado ${p.estado}">${p.estado}</span>
+              <span class="estado ${escapeText(p.estado)}">${escapeText(p.estado)}</span>
             </div>
-            <p><strong>Cliente:</strong> ${p.cliente_email}</p>
+            <p><strong>Cliente:</strong> ${escapeText(p.cliente_email)}</p>
             <p><strong>Total:</strong> $${p.total}</p>
             <p><strong>Fecha:</strong> ${new Date(p.created_at).toLocaleString()}</p>
+            ${p.datos_entrega?.revisar_stock ? '<p class="revision">Revisar stock antes de entregar</p>' : ''}
             ${p.datos_entrega ? `
               <details>
                 <summary>Ver detalles de envío</summary>
-                <pre>${JSON.stringify(p.datos_entrega, null, 2)}</pre>
+                <pre>${escapeText(JSON.stringify(p.datos_entrega, null, 2))}</pre>
               </details>
             ` : ''}
           </div>
-        `).join('');
+        `).join('') : '<p>Todavía no hay pedidos.</p>';
       } catch (error) {
         Swal.fire('Error', 'No se pudieron cargar los pedidos', 'error');
       }

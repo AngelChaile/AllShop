@@ -1,28 +1,8 @@
-// functions/admin-pedidos.js
-const { createClient } = require('@supabase/supabase-js');
-
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
-
-exports.handler = async (event) => {
-  const headers = {
-    'Access-Control-Allow-Origin': '*',
-    'Content-Type': 'application/json'
-  };
-
-  const token = event.headers.authorization?.replace('Bearer ', '');
-  if (token !== process.env.ADMIN_TOKEN) {
-    return { statusCode: 401, headers, body: JSON.stringify({ error: 'No autorizado' }) };
-  }
-
-  try {
-    const { data, error } = await supabase
-      .from('pedidos')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    if (error) throw error;
-    return { statusCode: 200, headers, body: JSON.stringify(data) };
-  } catch (error) {
-    return { statusCode: 500, headers, body: JSON.stringify({ error: error.message }) };
-  }
-};
+const { admin } = require('../server/admin');
+const { json } = require('../server/common');
+exports.handler = admin(async (event, db) => {
+  if (event.httpMethod !== 'GET') return json(405, {});
+  const { data, error } = await db.from('pedidos').select('*').order('created_at', { ascending: false });
+  if (error) throw error;
+  return json(200, data);
+});

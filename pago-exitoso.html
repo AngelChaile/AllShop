@@ -1,62 +1,29 @@
-<!DOCTYPE html>
-<html lang="es">
+<!doctype html>
+<html lang="es-AR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pago Exitoso - AllShop</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estamos verificando tu pago | AllShop</title>
+  <meta name="description" content="Consultá el estado en tu cuenta de Mercado Pago antes de volver a pagar.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="img/brand.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <link rel="shortcut icon" href="img/logo.png" type="image/x-icon">
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module" src="js/payment.js"></script>
 </head>
-<body>
-  <header id="header">
-    <a href="index.html"><img src="img/logo.png" class="logo" alt="logo" /></a>
-  </header>
-
-  <section class="payment-result success">
-    <div class="result-icon">✅</div>
-    <h1>¡Pago Exitoso!</h1>
-    <p>Tu pedido ha sido procesado correctamente.</p>
-    <p>Recibirás un email con los detalles de tu compra.</p>
-    <div class="result-actions">
-      <a href="index.html" class="normal">Volver al Inicio</a>
-      <a href="shop.html" class="normal outline">Seguir Comprando</a>
-    </div>
-  </section>
-
-  <style>
-    .payment-result {
-      max-width: 600px;
-      margin: 100px auto;
-      text-align: center;
-      padding: 40px;
-      background: white;
-      border-radius: 10px;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-    }
-    .result-icon { font-size: 80px; margin-bottom: 20px; }
-    .success .result-icon { color: #4CAF50; }
-    .payment-result h1 { color: #088178; margin-bottom: 20px; }
-    .payment-result p { color: #666; margin-bottom: 10px; font-size: 18px; }
-    .result-actions { margin-top: 30px; display: flex; gap: 15px; justify-content: center; }
-  </style>
-
-  <script>
-    (function() {
-      // 1. Vaciar carrito del localStorage
-      localStorage.removeItem('cart');
-      localStorage.removeItem('reservedStock');
-      
-      // 2. Actualizar burbuja del carrito si existe en esta página
-      const cartBubbles = document.querySelectorAll('.cart-bubble');
-      cartBubbles.forEach(bubble => {
-        bubble.textContent = '0';
-        bubble.style.display = 'none';
-      });
-
-      // 3. Opcional: Mostrar mensaje de confirmación
-      log('✅ Carrito vaciado correctamente');
-    })();
-  </script>
+<body data-page="exitoso">
+  <a class="skip" href="#contenido">Ir al contenido</a>
+  <header id="header"></header>
+  <main id="contenido" class="wrap">
+    <section class="empty payment" aria-live="polite">
+      <span data-icon="clock"></span>
+      <h1>Estamos verificando tu pago</h1>
+      <p>Consultá el estado en tu cuenta de Mercado Pago antes de volver a pagar.</p>
+      <a class="btn" href="shop.html">Volver a la tienda</a>
+      <a class="more" href="contact.html">Necesito ayuda</a>
+    </section>
+    <noscript>Activá JavaScript para explorar la tienda o <a href="contact.html">contactanos</a>.</noscript>
+  </main>
+  <footer></footer>
 </body>
 </html>

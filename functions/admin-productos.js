@@ -1,118 +1,34 @@
-// functions/admin-productos.js
-const { createClient } = require('@supabase/supabase-js');
+const { admin } = require('../server/admin');
+const { json, parse } = require('../server/common');
 
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_KEY;
-const supabase = createClient(supabaseUrl, supabaseKey);
-
-exports.handler = async (event) => {
-  const headers = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-    'Content-Type': 'application/json'
-  };
-
-  // Manejar OPTIONS (preflight)
-  if (event.httpMethod === 'OPTIONS') {
-    return { statusCode: 200, headers, body: '' };
+exports.handler = admin(async (event, db) => {
+  const method = event.httpMethod;
+  const table = db.from('productos');
+  if (method === 'GET') {
+    const { data, error } = await table.select('*,categorias(nombre,slug)').order('id', { ascending: false });
+    if (error) throw error;
+    return json(200, data);
   }
-
-  // Verificar autenticación
-  const token = event.headers.authorization?.replace('Bearer ', '');
-  const adminToken = process.env.ADMIN_TOKEN;
-  
-  if (!token || token !== adminToken) {
-    return { statusCode: 401, headers, body: JSON.stringify({ error: 'No autorizado' }) };
+  if (method === 'DELETE') {
+    const id = Number(event.queryStringParameters?.id);
+    if (!Number.isInteger(id) || id < 1) return json(400, { error: 'ID inválido' });
+    const { error } = await table.delete().eq('id', id);
+    if (error) throw error;
+    return json(200, { ok: true });
   }
-
-  try {
-    // GET - Listar productos
-    if (event.httpMethod === 'GET') {
-      const { data, error } = await supabase
-        .from('productos')
-        .select('*, categorias(nombre, slug)')
-        .order('id', { ascending: false });
-
-      if (error) throw error;
-      return { statusCode: 200, headers, body: JSON.stringify(data) };
-    }
-
-    // POST - Crear producto
-    if (event.httpMethod === 'POST') {
-      const producto = JSON.parse(event.body);
-      
-      const { data, error } = await supabase
-        .from('productos')
-        .insert([{
-          nombre: producto.nombre,
-          detalle: producto.detalle,
-          descripcion: producto.descripcion,
-          precio: producto.precio,
-          precio_oferta: producto.precio_oferta,
-          stock: producto.stock,
-          categoria_id: producto.categoria_id,
-          destacado: producto.destacado,
-          imagenes: producto.imagenes || []
-        }])
-        .select()
-        .single();
-
-      if (error) throw error;
-      return { statusCode: 201, headers, body: JSON.stringify(data) };
-    }
-
-    // PUT - Actualizar producto
-    if (event.httpMethod === 'PUT') {
-      const producto = JSON.parse(event.body);
-      const { id, ...data } = producto;
-
-      const { data: updated, error } = await supabase
-        .from('productos')
-        .update({
-          nombre: data.nombre,
-          detalle: data.detalle,
-          descripcion: data.descripcion,
-          precio: data.precio,
-          precio_oferta: data.precio_oferta,
-          stock: data.stock,
-          categoria_id: data.categoria_id,
-          destacado: data.destacado,
-          imagenes: data.imagenes || []
-        })
-        .eq('id', id)
-        .select()
-        .single();
-
-      if (error) throw error;
-      return { statusCode: 200, headers, body: JSON.stringify(updated) };
-    }
-
-    // DELETE - Eliminar producto
-    if (event.httpMethod === 'DELETE') {
-      const id = event.queryStringParameters?.id;
-      
-      if (!id) {
-        return { statusCode: 400, headers, body: JSON.stringify({ error: 'ID requerido' }) };
-      }
-
-      const { error } = await supabase
-        .from('productos')
-        .delete()
-        .eq('id', id);
-
-      if (error) throw error;
-      return { statusCode: 200, headers, body: JSON.stringify({ message: 'Producto eliminado' }) };
-    }
-
-    return { statusCode: 405, headers, body: JSON.stringify({ error: 'Método no permitido' }) };
-
-  } catch (error) {
-    console.error('Error:', error);
-    return {
-      statusCode: 500,
-      headers,
-      body: JSON.stringify({ error: error.message })
-    };
+  if (!['POST', 'PUT'].includes(method)) return json(405, {});
+  const { id, nombre, detalle, descripcion, precio, precio_oferta, stock,
+    categoria_id, destacado, imagenes = [] } = parse(event);
+  if (typeof nombre !== 'string' || !nombre.trim() || !Number.isFinite(precio) || precio <= 0 ||
+      !Number.isFinite(precio_oferta) || precio_oferta <= 0 || precio_oferta > precio ||
+      !Number.isInteger(stock) || stock < 0 || !Array.isArray(imagenes) ||
+      imagenes.some(url => typeof url !== 'string' || !/^https:\/\//.test(url)) ||
+      (method === 'PUT' && !Number.isInteger(Number(id)))) {
+    return json(400, { error: 'Revisá nombre, precios, stock e imágenes. La oferta no puede superar el precio original.' });
   }
-};
+  const product = { nombre: nombre.trim(), detalle, descripcion, precio, precio_oferta, stock, categoria_id, destacado, imagenes };
+  const request = method === 'POST' ? table.insert(product) : table.update(product).eq('id', id);
+  const { data, error } = await request.select().single();
+  if (error) throw error;
+  return json(method === 'POST' ? 201 : 200, data);
+});

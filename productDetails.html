@@ -1,143 +1,28 @@
-<!DOCTYPE html>
-<html lang="es">
-
+<!doctype html>
+<html lang="es-AR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>All Shop</title>
-  <link rel="stylesheet" href="style.css" />
-  <!-- Libreria SweetAlert para personalizar los alertas -->
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <link rel="shortcut icon" href="img/logo.png" type="image/x-icon">
-  <!-- Libreria Swiper para el carrousel -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detalle de producto | AllShop</title>
+  <meta name="description" content="Conocé las características, fotos, precio y disponibilidad del producto en AllShop.">
+  <meta name="theme-color" content="#191918">
+  <link rel="icon" href="img/brand.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/productDetails.js"></script>
 </head>
-
-<body>
-  <!-- HEADER START -->
-  <header id="header">
-    <a href="index.html"><img src="img/logo.png" class="logo" alt="logo" /></a>
-    <div>
-      <nav id="navbar">
-        <li><a href="index.html">Inicio</a></li>
-        <li><a class="active" href="shop.html">Tienda</a></li>
-        <li><a href="about.html">Nosotros</a></li>
-        <li><a href="contact.html">Contacto</a></li>
-        <li id="lg-bag">
-          <a href="cart.html"><i class="fa-solid fa-bag-shopping verCarrito"></i></a>
-          <span class="cart-bubble cart-count">0</span>
-        </li>
-        <a href="#" id="close"><i class="fa-solid fa-xmark"></i></a>
-      </nav>
-    </div>
-    <div id="mobile">
-      <a href="cart.html"><i class="fa-solid fa-bag-shopping verCarrito"></i></a>
-      <span class="cart-bubble cart-count">0</span>
-      <i id="bar" class="fas fa-outdent"></i>
-    </div>
-  </header>
-
-  <!-- SINGLE PRODUCT DETAILS -->
-  <section id="prodetails" class="section-p1"></section>
-
-  <!-- FEATURE PRODUCTS -->
-  <section id="product1" class="section-p1">
-    <h2>Los Más Buscados</h2>
-    <p>🔥 Nuestros productos estrella a precios irrepetibles 🔥</p>
-
-    <!-- Contenedor Swiper -->
-    <div class="swiper">
-      <div class="swiper-wrapper">
-        <!-- Productos irán aca -->
-      </div>
-
-      <!-- Scrollbar -->
-      <div class="swiper-scrollbar"></div>
-  </section>
-
-
-  <!-- NEWSLETTER -->
-  <section id="newsletter" class="section-p1 section-m1">
-    <div class="newstext">
-      <h4>NEWSLETTER</h4>
-      <p>
-        Suscríbete y recibe las últimas novedades y
-        <span>ofertas exclusivas</span>
-      </p>
-    </div>
-    <div class="form">
-      <input type="email" name="" id="" placeholder="Ingrese su email" />
-      <button id="btn-registrar" class="normal">Registrarse</button>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="section-p1">
-    <div class="col">
-      <img class="logo" src="img/logo.png" alt="logo de empresa" />
-      <address>
-        <h4>Contacto</h4>
-        <p><strong>Dirección:</strong> Av. Eva Perón 1423, Morón</p>
-        <p><strong>Telefono:</strong> 161158649</p>
-        <p><strong>Horario:</strong> 10:00 - 18:00hs Lunes a Sabados</p>
-      </address>
-      <div class="follow">
-        <h4>Siguenos</h4>
-        <div class="icon">
-          <i class="fab fa-facebook-f"></i>
-          <i class="fab fa-instagram"></i>
-          <i class="fab fa-youtube"></i>
-          <i class="fab fa-twitter"></i>
-        </div>
-      </div>
-    </div>
-    <div class="col">
-      <h4>Acerca de</h4>
-      <a href="about.html">Acerca de nosotros</a>
-      <a href="about.html">Información de Envío</a>
-      <a href="#">Política de Privacidad</a>
-      <a href="#">Terms y Condiciones</a>
-      <a href="contact.html">Contáctanos</a>
-    </div>
-
-    <div class="col">
-      <h4>Mi Cuenta</h4>
-      <a href="#">Iniciar Session</a>
-      <a href="https://portafolio-angel-chaile.vercel.app/">Ver Portafolio</a>
-      <a href="https://github.com/AngelChaile">Git Hub</a>
-      <a href="#">Terms y Condiciones</a>
-      <a href="#">Ayuda</a>
-    </div>
-
-    <div class="col install">
-      <h4>Install App</h4>
-      <p>Para descargar la app de Google Play</p>
-      <div class="row">
-        <img src="img/pay/app.jpg" alt="" />
-        <img src="img/pay/play.jpg" alt="" />
-      </div>
-      <p>Pago Asegurado</p>
-      <div class="payment-icons">
-        <img src="img/pay/pay.png" alt="Métodos de pago" />
-        <img src="img/pay/Mercado_Pago.png" alt="Método de pago Mercado Pago" />
-      </div>
-    </div>
-
-    <div class="copyright">
-      <p>Desarrollado por Angel Chaile (2024) &#169;</p>
-    </div>
-  </footer>
-
-  <script src="https://kit.fontawesome.com/b6c61db0c1.js" crossorigin="anonymous"></script>
-  <script src="js/products.js"></script>
-  <script src="js/index.js" type="module"></script>
-  <script src="js/menu.js" type="module"></script>
-  <script src="js/supabase-client.js" type="module"></script>
-  <script src="js/productDetails.js" type="module"></script>
-  <!-- Libreria Swiper para el carrousel -->
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-
-  <script src="js/featuredProducts.js" type="module"></script>
+<body data-page="tienda">
+  <a class="skip" href="#contenido">Ir al contenido</a>
+  <header id="header"></header>
+  <main id="contenido" class="wrap">
+    <nav aria-label="Ruta de navegación" class="crumbs"><a href="index.html">Inicio</a> / <a href="shop.html">Tienda</a> / <span>Producto</span></nav>
+    <section id="detail" aria-live="polite"><p class="loading">Cargando producto…</p></section>
+    <section id="related" hidden>
+      <div class="section-title"><h2>También te puede gustar</h2></div>
+      <div class="grid"></div>
+    </section>
+    <noscript>Activá JavaScript para explorar la tienda o <a href="contact.html">contactanos</a>.</noscript>
+  </main>
+  <footer></footer>
 </body>
-
 </html>

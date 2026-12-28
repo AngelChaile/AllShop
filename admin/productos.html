@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Productos - Admin AllShop</title>
   <link rel="stylesheet" href="../style.css">
-  <link rel="shortcut icon" href="../img/logo.png" type="image/x-icon">
+  <link rel="shortcut icon" href="../img/brand.svg" type="image/svg+xml">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <!-- SDK de Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -14,7 +14,7 @@
     .admin-container { display: flex; min-height: 100vh; }
     .sidebar {
       width: 250px;
-      background: #088178;
+      background: #242423;
       color: white;
       padding: 20px;
     }
@@ -28,7 +28,7 @@
       padding: 10px;
       border-radius: 5px;
     }
-    .sidebar a:hover, .sidebar a.active { background: #066a63; }
+    .sidebar a:hover, .sidebar a.active { background: #3b3a38; }
     .main-content { flex: 1; padding: 30px; background: #f5f5f5; }
     .logout {
       margin-top: 30px;
@@ -43,14 +43,14 @@
       margin-bottom: 20px;
     }
     .btn-nuevo {
-      background: #088178;
+      background: #242423;
       color: white;
       padding: 10px 20px;
       border: none;
       border-radius: 5px;
       cursor: pointer;
     }
-    .btn-nuevo:hover { background: #066a63; }
+    .btn-nuevo:hover { background: #3b3a38; }
     .productos-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -69,14 +69,14 @@
       border-radius: 5px;
       margin-bottom: 10px;
     }
-    .producto-info h3 { margin: 10px 0; color: #088178; }
+    .producto-info h3 { margin: 10px 0; color: #242423; }
     .producto-precios {
       display: flex;
       gap: 10px;
       margin: 10px 0;
     }
     .precio-original { text-decoration: line-through; color: #999; }
-    .precio-oferta { color: #088178; font-weight: bold; font-size: 1.2em; }
+    .precio-oferta { color: #242423; font-weight: bold; font-size: 1.2em; }
     .producto-stock {
       display: inline-block;
       padding: 3px 10px;
@@ -98,7 +98,7 @@
       border-radius: 3px;
       cursor: pointer;
     }
-    .btn-editar { background: #088178; color: white; }
+    .btn-editar { background: #242423; color: white; }
     .btn-eliminar { background: #dc3545; color: white; }
     .filtros {
       background: white;
@@ -135,7 +135,7 @@
       max-height: 90vh;
       overflow-y: auto;
     }
-    .modal-content h2 { color: #088178; margin-bottom: 20px; }
+    .modal-content h2 { color: #242423; margin-bottom: 20px; }
     .modal-content label {
       display: block;
       margin-bottom: 5px;
@@ -191,6 +191,8 @@
       font-size: 0.9em;
     }
   </style>
+  <link rel="stylesheet" href="admin.css">
+  <script src="session.js"></script>
 </head>
 <body>
   <div class="admin-container">
@@ -236,7 +238,7 @@
       <h2 id="modalTitle">Nuevo Producto</h2>
       <form id="productoForm">
         <input type="hidden" id="productoId">
-        
+
         <label for="nombre">Nombre *</label>
         <input type="text" id="nombre" required>
 
@@ -249,11 +251,11 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
           <div>
             <label for="precio">Precio Original *</label>
-            <input type="number" id="precio" required step="0.01" min="0">
+            <input type="number" id="precio" required step="0.01" min="0.01">
           </div>
           <div>
             <label for="precioOferta">Precio Oferta *</label>
-            <input type="number" id="precioOferta" required step="0.01" min="0">
+            <input type="number" id="precioOferta" required step="0.01" min="0.01">
           </div>
         </div>
 
@@ -278,22 +280,22 @@
         <div class="imagenes-grid">
           <div class="imagen-campo">
             <label>Imagen 1</label>
-            <input type="file" id="imagen1" accept="image/*" class="imagen-input">
+            <input type="file" id="imagen1" accept="image/png,image/jpeg,image/webp" class="imagen-input">
             <div id="preview1" class="preview-container"></div>
           </div>
           <div class="imagen-campo">
             <label>Imagen 2</label>
-            <input type="file" id="imagen2" accept="image/*" class="imagen-input">
+            <input type="file" id="imagen2" accept="image/png,image/jpeg,image/webp" class="imagen-input">
             <div id="preview2" class="preview-container"></div>
           </div>
           <div class="imagen-campo">
             <label>Imagen 3</label>
-            <input type="file" id="imagen3" accept="image/*" class="imagen-input">
+            <input type="file" id="imagen3" accept="image/png,image/jpeg,image/webp" class="imagen-input">
             <div id="preview3" class="preview-container"></div>
           </div>
           <div class="imagen-campo">
             <label>Imagen 4</label>
-            <input type="file" id="imagen4" accept="image/*" class="imagen-input">
+            <input type="file" id="imagen4" accept="image/png,image/jpeg,image/webp" class="imagen-input">
             <div id="preview4" class="preview-container"></div>
           </div>
         </div>
@@ -308,19 +310,7 @@
   </div>
 
   <script>
-    // ========== CONFIGURACIÓN ==========
     (function() {
-      const token = localStorage.getItem('adminToken');
-      if (!token) {
-        window.location.href = 'login.html';
-        return;
-      }
-
-      const SUPABASE_URL = 'https://vfwpmpsjqsjtcreedtdv.supabase.co';
-      const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZmd3BtcHNqcXNqdGNyZWVkdGR2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU4Mzc1MDgsImV4cCI6MjA4MTQxMzUwOH0.7bB0etV70OeZSJPIIZ6IjdZGvr2NPhmyC9NNGIM3sDo';
-      
-      const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
       let productos = [];
       let categorias = [];
       let imagenesParaSubir = [null, null, null, null];
@@ -329,19 +319,13 @@
       // ========== FUNCIONES ==========
       async function cargarDatos() {
         try {
-          const headers = { 'Authorization': `Bearer ${token}` };
 
           const [productosRes, categoriasRes] = await Promise.all([
-            fetch('/.netlify/functions/admin-productos', { headers }),
-            fetch('/.netlify/functions/admin-categorias', { headers })
+            adminFetch('/.netlify/functions/admin-productos'),
+            adminFetch('/.netlify/functions/admin-categorias')
           ]);
 
           if (!productosRes.ok || !categoriasRes.ok) {
-            if (productosRes.status === 401 || categoriasRes.status === 401) {
-              localStorage.removeItem('adminToken');
-              window.location.href = 'login.html';
-              return;
-            }
             throw new Error('Error al cargar datos');
           }
 
@@ -350,19 +334,19 @@
 
           const categoriaFilter = document.getElementById('categoriaFilter');
           const categoriaSelect = document.getElementById('categoria_id');
-          
+
           categoriaFilter.innerHTML = '<option value="">Todas las categorías</option>';
           categoriaSelect.innerHTML = '<option value="">Sin categoría</option>';
-          
+
           categorias.forEach(cat => {
-            categoriaFilter.innerHTML += `<option value="${cat.id}">${cat.nombre}</option>`;
-            categoriaSelect.innerHTML += `<option value="${cat.id}">${cat.nombre}</option>`;
+            categoriaFilter.add(new Option(cat.nombre, cat.id));
+            categoriaSelect.add(new Option(cat.nombre, cat.id));
           });
 
           renderizarProductos();
         } catch (error) {
           console.error('Error:', error);
-          document.getElementById('productosContainer').innerHTML = 
+          document.getElementById('productosContainer').innerHTML =
             '<p style="text-align: center; color: #dc3545;">Error al cargar productos</p>';
         }
       }
@@ -383,7 +367,7 @@
         });
 
         const container = document.getElementById('productosContainer');
-        
+
         if (filtrados.length === 0) {
           container.innerHTML = '<p style="text-align: center; color: #666;">No hay productos</p>';
           return;
@@ -391,10 +375,10 @@
 
         container.innerHTML = filtrados.map(p => `
           <div class="producto-card">
-            <img src="${p.imagenes?.[0] || '../img/placeholder.jpg'}" class="producto-img" alt="${p.nombre}">
+            <img src="${escapeText(p.imagenes?.[0] || '../img/placeholder.svg')}" class="producto-img" alt="${escapeText(p.nombre)}">
             <div class="producto-info">
-              <h3>${p.nombre}</h3>
-              <p>${p.detalle || ''}</p>
+              <h3>${escapeText(p.nombre)}</h3>
+              <p>${escapeText(p.detalle)}</p>
               <div class="producto-precios">
                 <span class="precio-original">$${p.precio}</span>
                 <span class="precio-oferta">$${p.precio_oferta}</span>
@@ -440,17 +424,17 @@
         document.getElementById('stock').value = producto?.stock || 0;
         document.getElementById('categoria_id').value = producto?.categoria_id || '';
         document.getElementById('destacado').checked = producto?.destacado || false;
-        
+
         imagenesExistentes = producto?.imagenes || [];
         for (let i = 0; i < 4; i++) {
           const previewDiv = document.getElementById(`preview${i + 1}`);
           if (imagenesExistentes[i]) {
-            previewDiv.innerHTML = `<img src="${imagenesExistentes[i]}" class="preview-img" alt="Preview">`;
+            previewDiv.innerHTML = `<img src="${escapeText(imagenesExistentes[i])}" class="preview-img" alt="Preview">`;
           } else {
             previewDiv.innerHTML = '';
           }
         }
-        
+
         imagenesParaSubir = [null, null, null, null];
         document.getElementById('productoModal').style.display = 'flex';
       };
@@ -482,9 +466,8 @@
 
         if (result.isConfirmed) {
           try {
-            const response = await fetch(`/.netlify/functions/admin-productos?id=${id}`, {
-              method: 'DELETE',
-              headers: { 'Authorization': `Bearer ${token}` }
+            const response = await adminFetch(`/.netlify/functions/admin-productos?id=${id}`, {
+              method: 'DELETE'
             });
 
             if (!response.ok) throw new Error();
@@ -498,23 +481,22 @@
       };
 
       async function subirMultiplesImagenes() {
-        const urls = [];
+        const urls = [...imagenesExistentes];
+        if (!imagenesParaSubir.some(Boolean)) return urls;
+        const { projectUrl, publicKey } = await import('../js/supabase-client.js');
+        const supabase = window.supabase.createClient(projectUrl, publicKey);
         for (let i = 0; i < imagenesParaSubir.length; i++) {
           const file = imagenesParaSubir[i];
           if (file) {
-            const fileName = `${Date.now()}-${i}-${file.name.replace(/[^a-zA-Z0-9.]/g, '')}`;
-            try {
-              const { data, error } = await supabase.storage
-                .from('productos')
-                .upload(fileName, file);
-              if (error) throw error;
-              const { data: { publicUrl } } = supabase.storage
-                .from('productos')
-                .getPublicUrl(fileName);
-              urls.push(publicUrl);
-            } catch (error) {
-              console.error(`Error subiendo imagen ${i+1}:`, error);
-            }
+            if (file.size > 5 * 1024 * 1024) throw new Error('La imagen supera 5 MB.');
+            const response = await adminFetch('/.netlify/functions/admin-upload', {
+              method: 'POST', body: JSON.stringify({ type: file.type })
+            });
+            if (!response.ok) throw new Error('No se pudo preparar la subida de imagen.');
+            const { path, token, publicUrl } = await response.json();
+            const { error } = await supabase.storage.from('productos').uploadToSignedUrl(path, token, file);
+            if (error) throw new Error('No se pudo guardar la imagen.');
+            urls[i] = publicUrl;
           }
         }
         return urls;
@@ -530,8 +512,7 @@
         });
 
         try {
-          const nuevasImagenes = await subirMultiplesImagenes();
-          const todasLasImagenes = [...nuevasImagenes, ...imagenesExistentes].slice(0, 4);
+          const todasLasImagenes = (await subirMultiplesImagenes()).filter(Boolean);
 
           const productoData = {
             id: document.getElementById('productoId').value || undefined,
@@ -546,11 +527,10 @@
             imagenes: todasLasImagenes.length > 0 ? todasLasImagenes : undefined
           };
 
-          const response = await fetch('/.netlify/functions/admin-productos', {
+          const response = await adminFetch('/.netlify/functions/admin-productos', {
             method: productoData.id ? 'PUT' : 'POST',
             headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`
+              'Content-Type': 'application/json'
             },
             body: JSON.stringify(productoData)
           });
@@ -585,11 +565,7 @@
       // Event Listeners
       document.getElementById('btnNuevoProducto').addEventListener('click', () => mostrarModal());
       document.getElementById('btnCancelar').addEventListener('click', cerrarModal);
-      document.getElementById('logoutBtn').addEventListener('click', (e) => {
-        e.preventDefault();
-        localStorage.removeItem('adminToken');
-        window.location.href = 'login.html';
-      });
+      document.getElementById('logoutBtn').onclick = event => { event.preventDefault(); logout(); };
 
       document.getElementById('searchInput').addEventListener('input', renderizarProductos);
       document.getElementById('categoriaFilter').addEventListener('change', renderizarProductos);

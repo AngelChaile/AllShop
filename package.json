@@ -2,9 +2,11 @@
   "name": "allshop",
   "version": "1.0.0",
   "description": "proyecto E-Commerce AllShop",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test tests/*.test.*",
+    "start": "node scripts/dev.cjs",
+    "build": "node scripts/build.cjs",
+    "test:ui": "node scripts/check-ui.cjs"
   },
   "repository": {
     "type": "git",
@@ -19,7 +21,14 @@
   },
   "homepage": "https://github.com/AngelChaile/AllShop#readme",
   "dependencies": {
-    "mercadopago": "^2.12.0",
     "@supabase/supabase-js": "^2.39.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@electric-sql/pglite": "^0.6.4",
+    "playwright": "^1.66.1"
   }
 }

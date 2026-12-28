@@ -1,43 +1,29 @@
-<!DOCTYPE html>
-<html lang="es">
+<!doctype html>
+<html lang="es-AR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pago Fallido - AllShop</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>El pago no se completó | AllShop</title>
+  <meta name="description" content="Conservamos tu carrito. Podés revisar el pedido o elegir otro medio de pago.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="img/brand.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <link rel="shortcut icon" href="img/logo.png" type="image/x-icon">
+  <script type="module" src="js/menu.js"></script>
 </head>
-<body>
-  <header id="header">
-    <a href="index.html"><img src="img/logo.png" class="logo" alt="logo" /></a>
-  </header>
-
-  <section class="payment-result error">
-    <div class="result-icon">❌</div>
-    <h1>¡Pago no pudo completarse!</h1>
-    <p>Hubo un problema al procesar tu pago.</p>
-    <p>Por favor, intentá nuevamente o elegí otro medio de pago.</p>
-    <div class="result-actions">
-      <a href="cart.html" class="normal">Volver al Carrito</a>
-      <a href="shop.html" class="normal outline">Seguir Comprando</a>
-    </div>
-  </section>
-
-  <style>
-    .payment-result {
-      max-width: 600px;
-      margin: 100px auto;
-      text-align: center;
-      padding: 40px;
-      background: white;
-      border-radius: 10px;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-    }
-    .result-icon { font-size: 80px; margin-bottom: 20px; }
-    .error .result-icon { color: #ff4444; }
-    .payment-result h1 { color: #088178; margin-bottom: 20px; }
-    .payment-result p { color: #666; margin-bottom: 10px; font-size: 18px; }
-    .result-actions { margin-top: 30px; display: flex; gap: 15px; justify-content: center; }
-  </style>
+<body data-page="fallido">
+  <a class="skip" href="#contenido">Ir al contenido</a>
+  <header id="header"></header>
+  <main id="contenido" class="wrap">
+    <section class="empty payment" aria-live="polite">
+      <span data-icon="close"></span>
+      <h1>El pago no se completó</h1>
+      <p>Conservamos tu carrito. Podés revisar el pedido o elegir otro medio de pago.</p>
+      <a class="btn" href="cart.html">Revisar carrito</a>
+      <a class="more" href="contact.html">Necesito ayuda</a>
+    </section>
+    <noscript>Activá JavaScript para explorar la tienda o <a href="contact.html">contactanos</a>.</noscript>
+  </main>
+  <footer></footer>
 </body>
 </html>
