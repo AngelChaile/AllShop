@@ -24,3 +24,10 @@ async function logout() {
 window.addEventListener('pageshow', event => {
   if (event.persisted) location.reload();
 });
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('logoutBtn')?.addEventListener('click', event => {
+    event.preventDefault();
+    logout();
+  });
+});

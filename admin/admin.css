@@ -31,3 +31,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .modal-overlay .imagenes-grid { grid-template-columns: 1fr; }
   .imagen-campo { min-width: 0; }
 }
+
+.login-note, .return-store { display: block; text-align: center; font-size: 14px; line-height: 1.5; }
+.login-note { margin: -10px 0 20px; }
+.return-store { color: #76381d; text-decoration: underline; margin-top: 18px; }

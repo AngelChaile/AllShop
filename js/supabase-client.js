@@ -5,6 +5,8 @@ export const normalize = value => String(value ?? '').trim().toLowerCase().norma
 
 export const projectUrl = 'https://vfwpmpsjqsjtcreedtdv.supabase.co';
 const endpoint = projectUrl + '/rest/v1/productos';
+export const isProductPhoto = url => typeof url === 'string' &&
+  url.startsWith(projectUrl + '/storage/v1/object/public/productos/');
 export const publicKey = 'sb_publishable_I_5RshbhJk96n8H_UCtzIw_2P4Sv58T';
 const fields = 'id,nombre,detalle,descripcion,precio,precio_oferta,stock,imagenes,categoria_id,destacado,categorias(nombre,slug)';
 
@@ -27,7 +29,7 @@ export function adapt(row) {
     precio_oferta: Number(row.precio_oferta ?? row.precioOferta),
     stock: Number(row.stock),
     featured: Boolean(row.destacado),
-    images: Array.isArray(images) ? images.filter(url => typeof url === 'string' && /^(https:\/\/|\/?img\/)/i.test(url)) : [],
+    images: Array.isArray(images) ? images.filter(url => isProductPhoto(url) || /^img\/catalog\/\d+\.webp$/.test(url)) : [],
     category: row.categorias?.nombre || row.category || 'Otros',
     slug: normalize(row.categorias?.slug || row.categorias?.nombre || row.category || 'Otros'),
     categoryId: String(row.categoria_id || ''),

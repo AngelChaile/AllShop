@@ -216,6 +216,7 @@ dialog .close { position: absolute; right: 12px; top: 12px; }
 body:has(dialog[open]) { overflow: hidden; }
 .form { display: flex; flex-direction: column; gap: 15px; }
 .form p:empty { display: none; }
+.form small { line-height: 1.45; overflow-wrap: anywhere; }
 .form label { font-size: 14px; font-weight: 620; }
 .form input, textarea { display: block; border-radius: 10px; border: 1px solid #ccc; padding: 10px 14px; width: 100%; margin-top: 5px; resize: vertical; font-size: 16px; font-weight: 400; }
 

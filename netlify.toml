@@ -16,6 +16,7 @@
     X-Frame-Options = "DENY"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://vfwpmpsjqsjtcreedtdv.supabase.co; connect-src 'self' https://vfwpmpsjqsjtcreedtdv.supabase.co https://formsubmit.co; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://formsubmit.co"
 
 [[headers]]
   for = "/admin/*"

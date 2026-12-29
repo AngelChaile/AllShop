@@ -19,10 +19,11 @@ exports.handler = admin(async (event, db) => {
   if (!['POST', 'PUT'].includes(method)) return json(405, {});
   const { id, nombre, detalle, descripcion, precio, precio_oferta, stock,
     categoria_id, destacado, imagenes = [] } = parse(event);
+  const photoPrefix = new URL('/storage/v1/object/public/productos/', process.env.SUPABASE_URL).href;
   if (typeof nombre !== 'string' || !nombre.trim() || !Number.isFinite(precio) || precio <= 0 ||
       !Number.isFinite(precio_oferta) || precio_oferta <= 0 || precio_oferta > precio ||
       !Number.isInteger(stock) || stock < 0 || !Array.isArray(imagenes) ||
-      imagenes.some(url => typeof url !== 'string' || !/^https:\/\//.test(url)) ||
+      imagenes.some(url => typeof url !== 'string' || !url.startsWith(photoPrefix)) ||
       (method === 'PUT' && !Number.isInteger(Number(id)))) {
     return json(400, { error: 'Revisá nombre, precios, stock e imágenes. La oferta no puede superar el precio original.' });
   }

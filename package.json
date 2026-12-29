@@ -21,7 +21,8 @@
   },
   "homepage": "https://github.com/AngelChaile/AllShop#readme",
   "dependencies": {
-    "@supabase/supabase-js": "^2.39.0"
+    "@supabase/supabase-js": "^2.39.0",
+    "sweetalert2": "11.27.0"
   },
   "engines": {
     "node": ">=22"

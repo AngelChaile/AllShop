@@ -35,7 +35,7 @@ document.querySelector('footer').innerHTML = `
       <div>${brand}<p>Tu tienda online en Zona Oeste.</p></div>
       <nav aria-label="Pie de página"><h2>AllShop</h2>${links}</nav>
       <div><h2>Ayuda</h2><a href="about.html#pagos">Medios de pago</a><a href="about.html#entregas">Puntos de entrega</a>
-        <a href="shop.html?favoritos=1">Mis favoritos</a><button id="chat">Chat en línea</button></div>
+        <a href="shop.html?favoritos=1">Mis favoritos</a><a href="https://tawk.to/chat/6727bfa42480f5b4f5981ce4/1ibpk96mf" target="_blank" rel="noopener noreferrer">Chat en línea</a></div>
       <div><h2>Contacto</h2><a href="https://wa.me/541161158649" target="_blank" rel="noopener">+54 11 6115-8649</a>
         <p>Lunes a sábados de 10 a 18 h</p><p>Morón, Buenos Aires</p></div>
     </div>
@@ -61,30 +61,6 @@ document.addEventListener('keydown', event => {
     toggle.focus();
   }
 });
-
-const chat = document.getElementById('chat');
-chat.onclick = () => {
-  if (window.Tawk_API?.maximize) return window.Tawk_API.maximize();
-  chat.disabled = true;
-  chat.textContent = 'Conectando…';
-  function reset() {
-    chat.disabled = false;
-    chat.textContent = 'Chat en línea';
-  }
-  const timeout = setTimeout(() => {
-    reset();
-    toast('El chat no responde. Escribinos por WhatsApp.');
-  }, 9000);
-  window.Tawk_API = { onLoad() {
-    clearTimeout(timeout);
-    reset();
-    window.Tawk_API.maximize();
-  } };
-  const script = document.createElement('script');
-  script.src = 'https://embed.tawk.to/6727bfa42480f5b4f5981ce4/1ibpk96mf';
-  script.crossOrigin = 'anonymous';
-  document.head.append(script);
-};
 
 let toastTimer;
 export function toast(message, cart = false) {

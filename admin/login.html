@@ -6,7 +6,7 @@
   <title>Admin Login - AllShop</title>
   <link rel="stylesheet" href="../style.css">
   <link rel="shortcut icon" href="../img/brand.svg" type="image/svg+xml">
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="vendor/sweetalert2.js"></script>
   <style>
     * {
       margin: 0;
@@ -91,54 +91,16 @@
 <body>
   <div class="login-container">
     <img src="../img/brand.svg" alt="AllShop" class="logo">
-    <h2>Panel de Administración</h2>
-    <form id="loginForm">
+    <h2>Administración de AllShop</h2>
+    <p class="login-note">Acceso exclusivo para el equipo de AllShop. Para comprar no necesitás una cuenta.</p>
+    <form id="loginForm" method="post">
       <input type="text" id="username" placeholder="Usuario" required autocomplete="username" aria-label="Usuario">
       <input type="password" id="password" autocomplete="current-password" aria-label="Contraseña" placeholder="Contraseña" required>
       <button type="submit">Iniciar Sesión</button>
     </form>
+    <a class="return-store" href="../index.html">Volver a la tienda</a>
   </div>
 
-  <script>
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      const username = document.getElementById('username').value.trim();
-      const password = document.getElementById('password').value;
-
-      if (!username || !password) {
-        Swal.fire('Error', 'Completa todos los campos', 'warning');
-        return;
-      }
-
-      try {
-        const response = await fetch('/.netlify/functions/admin-login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password })
-        });
-
-        const data = await response.json();
-
-        if (response.ok) {
-
-          Swal.fire({
-            icon: 'success',
-            title: '¡Bienvenido!',
-            text: 'Inicio de sesión exitoso',
-            timer: 1500,
-            showConfirmButton: false
-          }).then(() => {
-            window.location.href = 'index.html';
-          });
-        } else {
-          Swal.fire('Error', data.error || 'Credenciales incorrectas', 'error');
-        }
-      } catch (error) {
-        console.error('Error:', error);
-        Swal.fire('Error', 'Error de conexión con el servidor', 'error');
-      }
-    });
-  </script>
+  <script src="login.js"></script>
 </body>
 </html>

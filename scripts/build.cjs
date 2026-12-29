@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const assets = require('./assets.cjs');
 
 const publicFiles = [
   ...fs.readdirSync('.').filter(name => name.endsWith('.html')),
@@ -8,6 +9,9 @@ const publicFiles = [
 ];
 for (const file of publicFiles) {
   fs.cpSync(file, path.join('dist', file), { recursive: true });
+}
+for (const [dest, src] of Object.entries(assets)) {
+  fs.cpSync(src, path.join('dist', dest));
 }
 console.log('Tienda lista en dist');
 

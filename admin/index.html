@@ -89,7 +89,7 @@
         <li><a href="pedidos.html">📋 Pedidos</a></li>
       </ul>
       <div class="logout">
-        <a href="#" onclick="logout()">🚪 Cerrar Sesión</a>
+        <a href="#" id="logoutBtn">🚪 Cerrar Sesión</a>
       </div>
     </div>
     <div class="main-content">
@@ -115,26 +115,6 @@
     </div>
   </div>
 
-  <script>
-
-    // Cargar estadísticas
-    async function cargarEstadisticas() {
-      try {
-        const response = await adminFetch('/.netlify/functions/admin-dashboard');
-        const data = await response.json();
-
-        if (response.ok) {
-          document.getElementById('totalProductos').textContent = data.totalProductos;
-          document.getElementById('totalCategorias').textContent = data.totalCategorias;
-          document.getElementById('pedidosPendientes').textContent = data.pedidosPendientes;
-          document.getElementById('stockBajo').textContent = data.stockBajo;
-        }
-      } catch (error) {
-        console.error('Error cargando estadísticas:', error);
-      }
-    }
-
-    cargarEstadisticas();
-  </script>
+  <script src="index.js"></script>
 </body>
 </html>

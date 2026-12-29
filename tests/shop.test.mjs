@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { Script } from 'node:vm';
 import { products } from '../js/products.js';
 import { unitCents, totals } from '../js/pricing.mjs';
-import { adapt, filterCatalog } from '../js/supabase-client.js';
+import { adapt, filterCatalog, projectUrl } from '../js/supabase-client.js';
 import { changeQuantity, getCart, remaining } from '../js/storage.js';
 
 test('El respaldo usa imágenes locales, identificadores únicos y precios válidos', () => {
@@ -49,9 +49,21 @@ test('Carrito heredado, límite de stock y recuperación de almacenamiento invá
   assert.equal(remaining(p), 2);
 });
 
-test('Scripts del administrador sin errores de sintaxis', () => {
-  for (const path of readdirSync('admin').filter(s => s.endsWith('.html'))) {
-    const content = readFileSync('admin/' + path, 'utf8');
-    for (const [, script] of content.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Script(script);
+test('La galería excluye rutas antiguas y mantiene las imágenes del catálogo y Storage', () => {
+  const photo = projectUrl + '/storage/v1/object/public/productos/foto.webp';
+  const imagenes = [photo, 'img/productos/ropa/buzoChampionNegro.webp', 'https://example.org/foto.webp'];
+  assert.deepEqual(adapt({ ...products[0], imagenes }).images, [photo]);
+  assert.deepEqual(adapt({ ...products[0], imagenes: [] }).images, ['img/placeholder.svg']);
+});
+
+test('Las páginas usan scripts locales y los del administrador tienen sintaxis válida', () => {
+  for (const name of readdirSync('admin').filter(s => s.endsWith('.js'))) {
+    new Script(readFileSync('admin/' + name, 'utf8'), { filename: name });
+  }
+  for (const root of ['.', 'admin']) {
+    for (const name of readdirSync(root).filter(s => s.endsWith('.html'))) {
+      const html = readFileSync(root + '/' + name, 'utf8');
+      assert.doesNotMatch(html, /<script(?![^>]*\bsrc="[a-z][\w/.-]*\.js")|\son\w+\s*=/i, name);
+    }
   }
 });

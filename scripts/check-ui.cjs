@@ -20,6 +20,9 @@ async function run() {
     page.setDefaultTimeout(5000);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => {
+      if (/violates .*Content Security Policy/i.test(message.text())) errors.push(message.text());
+    });
     const rows = structuredClone(products);
     rows[0].imagenes.push(rows[1].imagenes[0]);
     let offline = false;
@@ -134,15 +137,22 @@ async function run() {
       };
       return route.fulfill({ json: data[endpoint] });
     });
-    await page.route('https://cdn.jsdelivr.net/**', route => route.fulfill({ contentType: 'text/javascript', body: 'window.Swal = {};' }));
     await goto('/admin/index.html');
     await page.waitForSelector('#totalProductos:text("26")');
     await goto('/admin/productos.html');
+    assert.ok(await page.evaluate(() => Boolean(window.supabase?.createClient && window.Swal?.fire)));
     await page.click('.btn-editar');
     assert.equal(await page.inputValue('#nombre'), rows[0].nombre);
+    await page.click('#btnCancelar');
+    await page.click('.btn-eliminar');
+    await page.waitForSelector('.swal2-popup');
+    await page.click('.swal2-cancel');
     await goto('/admin/categorias.html');
     await page.click('[data-edit]');
     assert.equal(await page.inputValue('#nombre'), "Bazar's");
+    await page.click('#cancelarCategoria');
+    await page.click('#nuevaCategoria');
+    assert.equal(await page.inputValue('#nombre'), '');
     await goto('/admin/pedidos.html');
     await page.waitForSelector('.revision');
     await goto('/admin/login.html');

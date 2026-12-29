@@ -23,7 +23,8 @@
     <dialog id="checkout" aria-labelledby="checkout-title">
       <button class="circle close" aria-label="Cerrar" type="button" data-icon="close"></button>
       <h2 id="checkout-title">Datos de entrega</h2>
-      <form class="form" id="customer">
+      <form class="form" id="customer" method="post">
+        <small>Usamos estos datos para preparar tu pedido y coordinar la entrega. El pago se completa en Mercado Pago. Nunca te pediremos contraseñas ni datos de tarjeta en AllShop.</small>
         <label>Nombre y apellido<input name="name" required maxlength="100" autocomplete="name" pattern=".*\S.*"></label>
         <label>Correo electrónico<input type="email" name="email" required maxlength="180" autocomplete="email"></label>
         <label>Teléfono<input type="tel" name="phone" required minlength="8" maxlength="25" autocomplete="tel"></label>
