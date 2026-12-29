@@ -57,6 +57,11 @@ test('Sesión administrativa con caducidad y sin devolver el secreto', async () 
   const cookie = response.headers['Set-Cookie'];
   assert.match(cookie, /Secure; HttpOnly; SameSite=Strict/);
   assert.ok(authorized({ headers: { cookie } }));
+  const [prefix] = cookie.split(';');
+  const [name, session] = prefix.split('=');
+  const payload = session.slice(0, session.lastIndexOf('.'));
+  const legacyDigest = createHmac('sha256', process.env.ADMIN_TOKEN).update(payload).digest('base64url');
+  assert.equal(authorized({ headers: { cookie: name + '=' + payload + '.' + legacyDigest } }), false);
   assert.equal(authorized({ headers: {} }), false);
   assert.ok(!authorized({ headers: { cookie: cookie.replace(/=\d+\./, '=0.') } }));
   assert.equal((await require('../functions/admin-pedidos').handler({ headers: {} })).statusCode, 401);

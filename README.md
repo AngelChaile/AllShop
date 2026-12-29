@@ -38,10 +38,12 @@ Abrí [la vista local](http://127.0.0.1:4173/). La vista previa lee el catálogo
 | `SUPABASE_URL` | Proyecto del mismo catálogo que usa la tienda. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Clave privada del servidor. Se admite `SUPABASE_KEY` si tiene los permisos equivalentes. |
 | `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` | Credenciales de la aplicación de Mercado Pago. |
-| `ADMIN_USER`, `ADMIN_PASS`, `ADMIN_TOKEN` | Usuario, contraseña y secreto aleatorio para firmar sesiones. Cambiá el antiguo `ADMIN_TOKEN` antes de publicar porque la versión anterior lo entregaba al navegador. |
+| `ADMIN_USER`, `ADMIN_PASS`, `ADMIN_TOKEN` | Usuario, contraseña y secreto aleatorio. La firma de sesión se deriva de la contraseña y del token. Se recomienda renovar el token de la versión anterior, que lo entregaba al navegador. |
 | `SHOP_URL` | Origen HTTPS opcional para el retorno y el webhook. Si falta, se usan `DEPLOY_PRIME_URL`, `URL` y finalmente el dominio original de AllShop. |
 
 Guardá los secretos solo en las variables de las funciones. El panel de [administración](admin/login.html) usa una cookie de sesión de ocho horas con `Secure`, `HttpOnly` y `SameSite=Strict`.
+
+En producción, si Netlify también proporciona esas variables durante la compilación, se comprueban el acceso privado a la tabla de checkout y la consulta de medios de pago. El registro indica el resultado sin guardar respuestas ni credenciales. Una advertencia permite publicar la tienda y requiere revisar la integración afectada. Estas lecturas no prueban un cobro ni la recepción del webhook.
 
 ### Operación de la tienda
 
